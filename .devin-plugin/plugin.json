@@ -34,8 +34,7 @@
       "source": "git-subdir",
       "url": "https://github.com/anthropics/claude-code.git",
       "path": "plugins/frontend-design"
-    },
-    "CognitionAI/**"
+    }
   ],
 
   "forbiddenPlugins": [

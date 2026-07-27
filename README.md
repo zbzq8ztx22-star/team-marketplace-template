@@ -4,7 +4,7 @@ A template for running your own **governed plugin ecosystem** for [Devin](https:
 
 Fork it, replace the example plugins with your own, and wire it into your org or enterprise manifest.
 
-> Plugins are in beta. The [CLI plugins reference](https://docs.devin.ai/cli/extensibility/plugins/overview) is the authoritative format. For a single-plugin authoring starter, see [usacognition/plugin-template](https://github.com/usacognition/plugin-template).
+> Plugins are in beta. The [CLI plugins reference](https://docs.devin.ai/cli/extensibility/plugins/overview) is the authoritative format. For a single-plugin authoring starter, see [CognitionAI/plugin-template](https://github.com/CognitionAI/plugin-template).
 
 ## What's inside
 
@@ -16,7 +16,6 @@ This template includes:
   - Optional plugins (`frontend-standards`, `docs-and-release`)
 - Documentation for maintainers:
   - [`docs/add-a-plugin.md`](docs/add-a-plugin.md) — how a team contributes a plugin to this repo.
-  - [`docs/governance.md`](docs/governance.md) — required/optional/forbidden semantics, tier precedence, and lockdown recipes.
 
 ## How distribution works
 
