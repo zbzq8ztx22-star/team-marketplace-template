@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Validates the structure of every plugin under plugins/.
+// Validates the root meta-plugin and the structure of every plugin under plugins/.
 // Run: node scripts/validate-template.mjs
 
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
@@ -58,65 +58,75 @@ function checkSkillLike(dir, kind) {
   }
 }
 
+const names = new Set();
+
+function checkPlugin(dir, label, { dirName } = {}) {
+  const manifestPath = join(dir, ".devin-plugin", "plugin.json");
+  if (!existsSync(manifestPath)) {
+    fail(`${label}: missing .devin-plugin/plugin.json`);
+    return;
+  }
+  const manifest = parseJson(manifestPath, `${label}/.devin-plugin/plugin.json`);
+  if (!manifest) return;
+
+  if (!manifest.name) fail(`${label}: manifest missing "name"`);
+  else {
+    if (!kebab.test(manifest.name))
+      fail(`${label}: name "${manifest.name}" must be lowercase kebab-case`);
+    if (names.has(manifest.name)) fail(`${label}: duplicate plugin name "${manifest.name}"`);
+    names.add(manifest.name);
+    if (dirName && manifest.name !== dirName)
+      fail(`${label}: manifest name "${manifest.name}" should match directory "${dirName}"`);
+  }
+  if (manifest.version && !/^\d+\.\d+\.\d+([-+].*)?$/.test(manifest.version))
+    fail(`${label}: version "${manifest.version}" is not semver`);
+  for (const list of ["requiredPlugins", "optionalPlugins", "forbiddenPlugins"]) {
+    if (manifest[list] !== undefined && !Array.isArray(manifest[list]))
+      fail(`${label}: "${list}" must be an array`);
+  }
+  for (const list of ["requiredPlugins", "optionalPlugins"]) {
+    for (const ref of Array.isArray(manifest[list]) ? manifest[list] : []) {
+      // Required/optional entries are exact source refs; wildcards are only
+      // legal in forbiddenPlugins and make the whole manifest unparseable.
+      if (typeof ref === "string" && ref.includes("*"))
+        fail(`${label}: ${list} entry "${ref}" contains a wildcard — globs are only allowed in forbiddenPlugins`);
+      // Same-repo git-subdir references must point at real sibling plugins.
+      if (
+        typeof ref === "object" &&
+        ref !== null &&
+        ref.source === "git-subdir" &&
+        typeof ref.url === "string" &&
+        /\/team-marketplace-template(\.git)?$/.test(ref.url) &&
+        typeof ref.path === "string"
+      ) {
+        const target = join(root, ref.path, ".devin-plugin", "plugin.json");
+        if (!existsSync(target))
+          fail(`${label}: ${list} entry "${ref.path}" does not resolve to a plugin in this repo`);
+      }
+    }
+  }
+
+  checkSkillLike(join(dir, "skills"), "skill");
+  checkSkillLike(join(dir, "agents"), "agent");
+
+  for (const file of ["hooks.json", "mcp_config.json"]) {
+    const p = join(dir, file);
+    if (existsSync(p)) parseJson(p, `${label}/${file}`);
+  }
+}
+
+// The repo root is itself a plugin — the meta-plugin admins install.
+checkPlugin(root, "<root>");
+
 if (!existsSync(pluginsDir)) {
   fail("plugins/ directory not found");
 } else {
-  const names = new Set();
   for (const entry of readdirSync(pluginsDir)) {
     const dir = join(pluginsDir, entry);
     if (!statSync(dir).isDirectory()) continue;
-
-    const manifestPath = join(dir, ".devin-plugin", "plugin.json");
-    const label = `plugins/${entry}`;
-    if (!existsSync(manifestPath)) {
-      fail(`${label}: missing .devin-plugin/plugin.json`);
-      continue;
-    }
-    const manifest = parseJson(manifestPath, `${label}/.devin-plugin/plugin.json`);
-    if (!manifest) continue;
-
-    if (!manifest.name) fail(`${label}: manifest missing "name"`);
-    else {
-      if (!kebab.test(manifest.name))
-        fail(`${label}: name "${manifest.name}" must be lowercase kebab-case`);
-      if (names.has(manifest.name)) fail(`${label}: duplicate plugin name "${manifest.name}"`);
-      names.add(manifest.name);
-      if (manifest.name !== entry)
-        fail(`${label}: manifest name "${manifest.name}" should match directory "${entry}"`);
-    }
-    if (manifest.version && !/^\d+\.\d+\.\d+([-+].*)?$/.test(manifest.version))
-      fail(`${label}: version "${manifest.version}" is not semver`);
-    for (const list of ["requiredPlugins", "optionalPlugins", "forbiddenPlugins"]) {
-      if (manifest[list] !== undefined && !Array.isArray(manifest[list]))
-        fail(`${label}: "${list}" must be an array`);
-    }
-    // Same-repo git-subdir references must point at real sibling plugins.
-    for (const list of ["requiredPlugins", "optionalPlugins"]) {
-      for (const ref of Array.isArray(manifest[list]) ? manifest[list] : []) {
-        if (
-          typeof ref === "object" &&
-          ref !== null &&
-          ref.source === "git-subdir" &&
-          typeof ref.url === "string" &&
-          /\/team-marketplace-template(\.git)?$/.test(ref.url) &&
-          typeof ref.path === "string"
-        ) {
-          const target = join(root, ref.path, ".devin-plugin", "plugin.json");
-          if (!existsSync(target))
-            fail(`${label}: ${list} entry "${ref.path}" does not resolve to a plugin in this repo`);
-        }
-      }
-    }
-
-    checkSkillLike(join(dir, "skills"), "skill");
-    checkSkillLike(join(dir, "agents"), "agent");
-
-    for (const file of ["hooks.json", "mcp_config.json"]) {
-      const p = join(dir, file);
-      if (existsSync(p)) parseJson(p, `${label}/${file}`);
-    }
+    checkPlugin(dir, `plugins/${entry}`, { dirName: entry });
   }
-  if (names.size === 0) fail("no plugins found under plugins/");
+  if (names.size < 2) fail("no plugins found under plugins/");
 }
 
 if (errors.length) {
