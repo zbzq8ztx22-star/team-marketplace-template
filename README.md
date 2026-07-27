@@ -9,7 +9,8 @@ Fork it, replace the example plugins with your own, and wire it into your org or
 ## What's inside
 
 This template includes:
-- A meta-plugin (`team-starter-pack`) that governs what plugins are available to teams
+
+- A root meta-plugin (`team-starter-pack`) that governs what plugins are available to teams
 - Example plugins that demonstrate different patterns:
   - Required baseline plugins (`engineering-baseline`, `security-guardrails`)
   - Optional plugins (`frontend-standards`, `docs-and-release`)
@@ -19,17 +20,16 @@ This template includes:
 
 ## How distribution works
 
-1. Fork this repo into your org and update the `git-subdir` URLs in [`plugins/team-starter-pack/.devin-plugin/plugin.json`](plugins/team-starter-pack/.devin-plugin/plugin.json) to point at your fork.
-2. Customize the plugins under `plugins/` and the meta-plugin's manifest.
+1. Fork this repo into your org and update the `git-subdir` URLs in [`.devin-plugin/plugin.json`](.devin-plugin/plugin.json) to point at your fork.
+2. Customize the plugins under `plugins/` and the root manifest.
 3. Distribute from Settings → Marketplace in the Devin web app: an admin adds one required entry to the enterprise/account (or org) managed manifest — the meta-plugin:
 
    ```json
    {
      "requiredPlugins": [
        {
-         "source": "git-subdir",
-         "url": "https://github.com/<your-org>/team-marketplace-template.git",
-         "path": "plugins/team-starter-pack"
+         "source": "github",
+         "repo": "<your-org>/team-marketplace-template"
        }
      ]
    }
@@ -50,7 +50,7 @@ devin plugins install ./plugins/engineering-baseline
 devin plugins list
 
 # Or install the whole governed set the way your users will get it:
-devin plugins install "https://github.com/<your-org>/team-marketplace-template.git#plugins/team-starter-pack"
+devin plugins install "https://github.com/<your-org>/team-marketplace-template.git"
 ```
 
 ## Claude plugin compatibility

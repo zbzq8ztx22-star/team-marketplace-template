@@ -1,6 +1,7 @@
 # Governance: required, optional, forbidden
 
 Plugin governance lives in two kinds of manifests:
+
 - Managed manifests: configurable by organization/enterprise administrators in the Devin web app (Settings → Marketplace)
 - Plugin manifests: every plugin's `.devin-plugin/plugin.json` can carry the same three lists, which is what makes the meta-plugin pattern work.
 
@@ -30,9 +31,8 @@ never forbid something a higher tier requires.
 {
   "requiredPlugins": [
     {
-      "source": "git-subdir",
-      "url": "https://github.com/<your-org>/team-marketplace-template.git",
-      "path": "plugins/team-starter-pack"
+      "source": "github",
+      "repo": "<your-org>/team-marketplace-template"
     }
   ]
 }
@@ -45,9 +45,8 @@ never forbid something a higher tier requires.
   "forbiddenPlugins": ["*"],
   "requiredPlugins": [
     {
-      "source": "git-subdir",
-      "url": "https://github.com/<your-org>/team-marketplace-template.git",
-      "path": "plugins/team-starter-pack"
+      "source": "github",
+      "repo": "<your-org>/team-marketplace-template"
     },
     {
       "source": "git-subdir",

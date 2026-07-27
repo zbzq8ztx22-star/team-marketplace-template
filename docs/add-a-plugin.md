@@ -33,7 +33,7 @@ Conventions:
   condition ("Use when...").
 - Rules use `trigger` frontmatter: `always_on`, `glob` (with `globs`),
   `model_decision` (with `description`), or `manual`.
-- Keep `AGENTS.md` minimal — it costs context in *every* session for every
+- Keep `AGENTS.md` minimal — it costs context in _every_ session for every
   user who has the plugin.
 
 ## 2. Test it locally
@@ -48,11 +48,11 @@ Start a CLI session and confirm the rules inject and skills resolve as
 
 ## 3. Decide its governance tier
 
-- **Baseline for everyone** → add it to `team-starter-pack`'s
-  `requiredPlugins` (same-repo `git-subdir` reference). Note these are literal
-  URLs: if you forked this template, make sure they point at your fork, not
-  the upstream repo.
-- **Endorsed, opt-in** → add it to `optionalPlugins`.
+- **Baseline for everyone** → add it to the root
+  `.devin-plugin/plugin.json`'s `requiredPlugins` (same-repo `git-subdir`
+  reference). Note these are literal URLs: if you forked this template, make
+  sure they point at your fork, not the upstream repo.
+- **Endorsed, opt-in** → add it to `optionalPlugins` in `.devin-plugin/plugin.json`.
 - Neither → it's still installable by anyone with repo access, unless a
   manifest forbids it.
 
